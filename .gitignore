@@ -1,0 +1,15 @@
+# Django loyihasi uchun .gitignore
+
+__pycache__/
+*.py[cod]
+venv/
+db.sqlite3
+*.log
+staticfiles/
+media/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+.mypy_cache/
+.pytest_cache/
