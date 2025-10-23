@@ -1,5 +1,3 @@
-# home/urls.py
-
 from django.urls import path
 from . import views
 
@@ -13,6 +11,9 @@ urlpatterns = [
     # Yangiliklar/Tadbirlar
     path('events/', views.events_list, name='events'),
     path('events/<slug:slug>/', views.event_detail, name='event_detail'),
+    
+    # Tadbirlar kalendari
+    path('calendar/', views.calendar_view, name='calendar'),
     
     # Fanlar (Faculty o'rniga Subject)
     path('subjects/', views.subjects_list, name='subjects'),
@@ -35,4 +36,8 @@ urlpatterns = [
     path('register/', views.register, name='register'),
     path('login/', views.user_login, name='login'),
     path('logout/', views.user_logout, name='logout'),
+    
+    # ADMIN PANEL
+    path('admin-panel/about/', views.admin_about, name='admin_about'),
+    path('admin-panel/contact/', views.admin_contact, name='admin_contact'),
 ]

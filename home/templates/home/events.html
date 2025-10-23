@@ -1,0 +1,703 @@
+{% extends 'base.html' %}
+
+{% block title %}Tadbirlar Kalendari - Oliy Ta'lim Muassasasi{% endblock %}
+
+{% block extra_css %}
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    .page-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 80px 0;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .page-header::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url('data:image/svg+xml,<svg width="100" height="100" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="40" fill="rgba(255,255,255,0.05)"/></svg>');
+        opacity: 0.3;
+    }
+
+    .page-header h1 {
+        position: relative;
+        z-index: 1;
+        font-size: 3em;
+        font-weight: 700;
+        margin-bottom: 15px;
+        animation: fadeInDown 1s;
+    }
+
+    .page-header p {
+        position: relative;
+        z-index: 1;
+        font-size: 1.2em;
+        animation: fadeInUp 1s;
+    }
+
+    .calendar-section {
+        padding: 60px 0;
+        background: #f8f9fa;
+    }
+
+    .calendar-controls {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 40px;
+        background: white;
+        padding: 25px 30px;
+        border-radius: 20px;
+        box-shadow: 0 5px 25px rgba(0,0,0,0.08);
+    }
+
+    .month-year {
+        font-size: 2em;
+        font-weight: 700;
+        color: #667eea;
+    }
+
+    .nav-buttons {
+        display: flex;
+        gap: 15px;
+    }
+
+    .nav-btn {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        font-size: 1.2em;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .nav-btn:hover {
+        transform: scale(1.1);
+        box-shadow: 0 5px 20px rgba(102, 126, 234, 0.5);
+    }
+
+    .today-btn {
+        padding: 12px 30px;
+        border-radius: 50px;
+        background: white;
+        color: #667eea;
+        border: 2px solid #667eea;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+
+    .today-btn:hover {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+    }
+
+    .calendar-container {
+        background: white;
+        border-radius: 20px;
+        padding: 40px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+    }
+
+    .calendar-grid {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 15px;
+    }
+
+    .calendar-header {
+        text-align: center;
+        font-weight: 700;
+        font-size: 1.1em;
+        color: #667eea;
+        padding: 20px 0;
+        border-bottom: 2px solid #f0f0f0;
+    }
+
+    .calendar-day {
+        aspect-ratio: 1;
+        background: #f8f9fa;
+        border-radius: 15px;
+        padding: 15px;
+        position: relative;
+        cursor: pointer;
+        transition: all 0.3s;
+        min-height: 120px;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .calendar-day:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+    }
+
+    .calendar-day.other-month {
+        opacity: 0.3;
+    }
+
+    .calendar-day.today {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+    }
+
+    .calendar-day.today .day-number {
+        color: white;
+    }
+
+    .calendar-day.has-events {
+        background: #e8f0fe;
+        border: 2px solid #667eea;
+    }
+
+    .day-number {
+        font-size: 1.3em;
+        font-weight: 700;
+        color: #333;
+        margin-bottom: 10px;
+    }
+
+    .event-indicator {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        position: absolute;
+        top: 10px;
+        right: 10px;
+    }
+
+    .event-news {
+        background: #1976d2;
+    }
+
+    .event-event {
+        background: #7b1fa2;
+    }
+
+    .event-announcement {
+        background: #f57c00;
+    }
+
+    .day-events {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        flex: 1;
+        overflow: hidden;
+    }
+
+    .mini-event {
+        font-size: 0.75em;
+        padding: 4px 8px;
+        border-radius: 6px;
+        background: white;
+        color: #333;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        border-left: 3px solid;
+        transition: all 0.2s;
+    }
+
+    .mini-event:hover {
+        transform: scale(1.02);
+    }
+
+    .mini-event.news {
+        border-color: #1976d2;
+    }
+
+    .mini-event.event {
+        border-color: #7b1fa2;
+    }
+
+    .mini-event.announcement {
+        border-color: #f57c00;
+    }
+
+    .more-events {
+        font-size: 0.7em;
+        color: #667eea;
+        font-weight: 600;
+        text-align: center;
+        padding: 3px;
+    }
+
+    .events-list-section {
+        margin-top: 60px;
+    }
+
+    .section-title {
+        font-size: 2.2em;
+        font-weight: 700;
+        color: #667eea;
+        margin-bottom: 40px;
+        text-align: center;
+    }
+
+    .events-timeline {
+        position: relative;
+        padding-left: 50px;
+    }
+
+    .events-timeline::before {
+        content: '';
+        position: absolute;
+        left: 20px;
+        top: 0;
+        bottom: 0;
+        width: 3px;
+        background: linear-gradient(to bottom, #667eea, #764ba2);
+    }
+
+    .timeline-item {
+        position: relative;
+        margin-bottom: 40px;
+        background: white;
+        padding: 30px;
+        border-radius: 20px;
+        box-shadow: 0 5px 25px rgba(0,0,0,0.08);
+        transition: all 0.3s;
+    }
+
+    .timeline-item:hover {
+        transform: translateX(10px);
+        box-shadow: 0 10px 40px rgba(102, 126, 234, 0.3);
+    }
+
+    .timeline-item::before {
+        content: '';
+        position: absolute;
+        left: -38px;
+        top: 30px;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: white;
+        border: 4px solid #667eea;
+        box-shadow: 0 0 0 4px white;
+    }
+
+    .event-date-badge {
+        display: inline-block;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 8px 20px;
+        border-radius: 25px;
+        font-weight: 600;
+        font-size: 0.9em;
+        margin-bottom: 15px;
+    }
+
+    .event-category-badge {
+        display: inline-block;
+        padding: 6px 15px;
+        border-radius: 20px;
+        font-size: 0.85em;
+        font-weight: 600;
+        margin-left: 10px;
+    }
+
+    .badge-news {
+        background: #e3f2fd;
+        color: #1976d2;
+    }
+
+    .badge-event {
+        background: #f3e5f5;
+        color: #7b1fa2;
+    }
+
+    .badge-announcement {
+        background: #fff3e0;
+        color: #f57c00;
+    }
+
+    .event-title-link {
+        font-size: 1.6em;
+        font-weight: 700;
+        color: #333;
+        text-decoration: none;
+        display: block;
+        margin-bottom: 15px;
+        transition: color 0.3s;
+    }
+
+    .event-title-link:hover {
+        color: #667eea;
+    }
+
+    .event-description {
+        color: #666;
+        line-height: 1.7;
+        margin-bottom: 15px;
+    }
+
+    .event-meta {
+        display: flex;
+        gap: 20px;
+        color: #999;
+        font-size: 0.9em;
+    }
+
+    .meta-item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .legend {
+        display: flex;
+        justify-content: center;
+        gap: 30px;
+        margin-top: 30px;
+        flex-wrap: wrap;
+    }
+
+    .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 600;
+        color: #666;
+    }
+
+    .legend-color {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+    }
+
+    @keyframes fadeInDown {
+        from {
+            opacity: 0;
+            transform: translateY(-30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @media (max-width: 768px) {
+        .page-header h1 {
+            font-size: 2em;
+        }
+        
+        .calendar-controls {
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .calendar-grid {
+            gap: 8px;
+        }
+        
+        .calendar-day {
+            min-height: 80px;
+            padding: 8px;
+        }
+        
+        .day-number {
+            font-size: 1em;
+        }
+        
+        .mini-event {
+            font-size: 0.65em;
+        }
+        
+        .events-timeline {
+            padding-left: 30px;
+        }
+        
+        .timeline-item::before {
+            left: -28px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<section class="page-header">
+    <div class="container">
+        <h1>📅 Tadbirlar Kalendari</h1>
+        <p>Barcha tadbirlar va muhim sanalarni ko'ring</p>
+    </div>
+</section>
+
+<!-- Calendar Section -->
+<section class="calendar-section">
+    <div class="container">
+        <!-- Calendar Controls -->
+        <div class="calendar-controls">
+            <div class="nav-buttons">
+                <button class="nav-btn" onclick="previousMonth()">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+                <button class="today-btn" onclick="goToToday()">Bugun</button>
+                <button class="nav-btn" onclick="nextMonth()">
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+            </div>
+            
+            <div class="month-year" id="monthYear">
+                <!-- JavaScript bilan to'ldiriladi -->
+            </div>
+        </div>
+
+        <!-- Calendar -->
+        <div class="calendar-container">
+            <div class="calendar-grid">
+                <div class="calendar-header">Dushanba</div>
+                <div class="calendar-header">Seshanba</div>
+                <div class="calendar-header">Chorshanba</div>
+                <div class="calendar-header">Payshanba</div>
+                <div class="calendar-header">Juma</div>
+                <div class="calendar-header">Shanba</div>
+                <div class="calendar-header">Yakshanba</div>
+            </div>
+            
+            <div class="calendar-grid" id="calendarDays">
+                <!-- JavaScript bilan to'ldiriladi -->
+            </div>
+
+            <!-- Legend -->
+            <div class="legend">
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #1976d2;"></div>
+                    <span>Yangiliklar</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #7b1fa2;"></div>
+                    <span>Tadbirlar</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #f57c00;"></div>
+                    <span>E'lonlar</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Events List -->
+        <div class="events-list-section">
+            <h2 class="section-title">Yaqinlashib kelayotgan tadbirlar</h2>
+            <div class="events-timeline">
+                {% if events %}
+                    {% for event in events %}
+                        <div class="timeline-item">
+                            <div>
+                                <span class="event-date-badge">
+                                    <i class="far fa-calendar-alt me-2"></i>
+                                    {{ event.date|date:"d F Y" }}
+                                </span>
+                                
+                                {% if event.category == 'news' %}
+                                    <span class="event-category-badge badge-news">
+                                        <i class="fas fa-newspaper me-1"></i>Yangilik
+                                    </span>
+                                {% elif event.category == 'event' %}
+                                    <span class="event-category-badge badge-event">
+                                        <i class="fas fa-calendar-alt me-1"></i>Tadbir
+                                    </span>
+                                {% elif event.category == 'announcement' %}
+                                    <span class="event-category-badge badge-announcement">
+                                        <i class="fas fa-bullhorn me-1"></i>E'lon
+                                    </span>
+                                {% endif %}
+                            </div>
+                            
+                            <a href="{% url 'event_detail' event.slug %}" class="event-title-link">
+                                {{ event.title }}
+                            </a>
+                            
+                            {% if event.short_description %}
+                                <p class="event-description">{{ event.short_description }}</p>
+                            {% else %}
+                                <p class="event-description">{{ event.content|truncatewords:30|striptags }}</p>
+                            {% endif %}
+                            
+                            <div class="event-meta">
+                                <div class="meta-item">
+                                    <i class="far fa-clock"></i>
+                                    <span>{{ event.created_at|date:"d.m.Y" }}</span>
+                                </div>
+                                <div class="meta-item">
+                                    <i class="far fa-eye"></i>
+                                    <span>{{ event.views_count }} ko'rildi</span>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-calendar-times" style="font-size: 4em; color: #ddd; margin-bottom: 20px;"></i>
+                        <h3 style="color: #999;">Hozircha tadbirlar yo'q</h3>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+     // @ts-nocheck
+    // Tadbirlar ma'lumotlari (Django dan)
+     const eventsData = [
+        
+    ];
+    let currentDate = new Date();
+    let currentMonth = currentDate.getMonth();
+    let currentYear = currentDate.getFullYear();
+
+    const months = [
+        'Yanvar', 'Fevral', 'Mart', 'Aprel', 'May', 'Iyun',
+        'Iyul', 'Avgust', 'Sentabr', 'Oktabr', 'Noyabr', 'Dekabr'
+    ];
+
+    function renderCalendar() {
+        const monthYear = document.getElementById('monthYear');
+        monthYear.textContent = `${months[currentMonth]} ${currentYear}`;
+
+        const calendarDays = document.getElementById('calendarDays');
+        calendarDays.innerHTML = '';
+
+        const firstDay = new Date(currentYear, currentMonth, 1);
+        const lastDay = new Date(currentYear, currentMonth + 1, 0);
+        const prevLastDay = new Date(currentYear, currentMonth, 0);
+
+        const firstDayIndex = (firstDay.getDay() + 6) % 7; // Monday = 0
+        const lastDayDate = lastDay.getDate();
+        const prevLastDayDate = prevLastDay.getDate();
+
+        const today = new Date();
+        const todayDate = today.getDate();
+        const todayMonth = today.getMonth();
+        const todayYear = today.getFullYear();
+
+        // Previous month days
+        for (let i = firstDayIndex; i > 0; i--) {
+            const dayDiv = createDayElement(prevLastDayDate - i + 1, true, false);
+            calendarDays.appendChild(dayDiv);
+        }
+
+        // Current month days
+        for (let i = 1; i <= lastDayDate; i++) {
+            const isToday = i === todayDate && currentMonth === todayMonth && currentYear === todayYear;
+            const dayDiv = createDayElement(i, false, isToday);
+            calendarDays.appendChild(dayDiv);
+        }
+
+        // Next month days
+        const totalCells = firstDayIndex + lastDayDate;
+        const remainingCells = 7 - (totalCells % 7);
+        if (remainingCells < 7) {
+            for (let i = 1; i <= remainingCells; i++) {
+                const dayDiv = createDayElement(i, true, false);
+                calendarDays.appendChild(dayDiv);
+            }
+        }
+    }
+
+    function createDayElement(day, isOtherMonth, isToday) {
+        const dayDiv = document.createElement('div');
+        dayDiv.className = 'calendar-day';
+        
+        if (isOtherMonth) {
+            dayDiv.classList.add('other-month');
+        }
+        if (isToday) {
+            dayDiv.classList.add('today');
+        }
+
+        const dateStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const dayEvents = eventsData.filter(e => e.date === dateStr);
+
+        if (dayEvents.length > 0 && !isOtherMonth) {
+            dayDiv.classList.add('has-events');
+        }
+
+        dayDiv.innerHTML = `<div class="day-number">${day}</div>`;
+
+        if (dayEvents.length > 0 && !isOtherMonth) {
+            const eventsContainer = document.createElement('div');
+            eventsContainer.className = 'day-events';
+            
+            dayEvents.slice(0, 2).forEach(event => {
+                const eventEl = document.createElement('div');
+                eventEl.className = `mini-event ${event.category}`;
+                eventEl.textContent = event.title.length > 15 ? event.title.substring(0, 15) + '...' : event.title;
+                eventEl.onclick = () => window.location.href = `/events/${event.slug}/`;
+                eventsContainer.appendChild(eventEl);
+            });
+
+            if (dayEvents.length > 2) {
+                const moreEl = document.createElement('div');
+                moreEl.className = 'more-events';
+                moreEl.textContent = `+${dayEvents.length - 2} yana`;
+                eventsContainer.appendChild(moreEl);
+            }
+
+            dayDiv.appendChild(eventsContainer);
+        }
+
+        return dayDiv;
+    }
+
+    function previousMonth() {
+        currentMonth--;
+        if (currentMonth < 0) {
+            currentMonth = 11;
+            currentYear--;
+        }
+        renderCalendar();
+    }
+
+    function nextMonth() {
+        currentMonth++;
+        if (currentMonth > 11) {
+            currentMonth = 0;
+            currentYear++;
+        }
+        renderCalendar();
+    }
+
+    function goToToday() {
+        const today = new Date();
+        currentMonth = today.getMonth();
+        currentYear = today.getFullYear();
+        renderCalendar();
+    }
+
+    // Initial render
+    renderCalendar();
+</script>
+{% endblock %}

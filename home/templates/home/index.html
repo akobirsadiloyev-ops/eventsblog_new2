@@ -1,26 +1,575 @@
-{% extends 'base.html' %} {% load static %}
+{% extends 'base.html' %}
+{% load static %}
 
-{% block style %}{% endblock %}
+{% block extra_css %}
+<style>
+    /* Hero Section */
+    .hero-section {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 120px 0 80px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .hero-section::before {
+        content: '';
+        position: absolute;
+        width: 200%;
+        height: 200%;
+        top: -50%;
+        left: -50%;
+        background: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+        background-size: 50px 50px;
+        animation: moveBackground 20s linear infinite;
+    }
+
+    @keyframes moveBackground {
+        0% { transform: translate(0, 0); }
+        100% { transform: translate(50px, 50px); }
+    }
+
+    .hero-content {
+        position: relative;
+        z-index: 2;
+    }
+
+    .hero-title {
+        font-size: 3.5rem;
+        font-weight: 800;
+        color: white;
+        margin-bottom: 1.5rem;
+        text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        animation: fadeInUp 1s ease;
+    }
+
+    .hero-subtitle {
+        font-size: 1.3rem;
+        color: rgba(255,255,255,0.9);
+        margin-bottom: 2rem;
+        animation: fadeInUp 1.2s ease;
+    }
+
+    .hero-buttons {
+        animation: fadeInUp 1.4s ease;
+    }
+
+    .btn-hero {
+        padding: 15px 40px;
+        font-size: 1.1rem;
+        font-weight: 600;
+        border-radius: 50px;
+        margin: 0.5rem;
+        transition: all 0.3s ease;
+        border: none;
+    }
+
+    .btn-hero-primary {
+        background: white;
+        color: #667eea;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+    }
+
+    .btn-hero-primary:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+        color: #667eea;
+    }
+
+    .btn-hero-outline {
+        background: transparent;
+        color: white;
+        border: 2px solid white;
+    }
+
+    .btn-hero-outline:hover {
+        background: white;
+        color: #667eea;
+        transform: translateY(-3px);
+    }
+
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* Stats Section */
+    .stats-section {
+        background: white;
+        padding: 60px 0;
+        margin-top: -50px;
+        position: relative;
+        z-index: 3;
+    }
+
+    .stats-card {
+        background: white;
+        border-radius: 20px;
+        padding: 40px 30px;
+        text-align: center;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        transition: all 0.3s ease;
+        margin: 15px;
+    }
+
+    .stats-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 15px 50px rgba(0,0,0,0.15);
+    }
+
+    .stats-icon {
+        font-size: 3rem;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 1rem;
+    }
+
+    .stats-number {
+        font-size: 2.5rem;
+        font-weight: 800;
+        color: #333;
+        margin-bottom: 0.5rem;
+    }
+
+    .stats-label {
+        color: #666;
+        font-size: 1rem;
+    }
+
+    /* Features Section */
+    .features-section {
+        padding: 80px 0;
+        background: #f8f9fa;
+    }
+
+    .section-title {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: #333;
+        margin-bottom: 1rem;
+        text-align: center;
+    }
+
+    .section-subtitle {
+        color: #666;
+        font-size: 1.1rem;
+        text-align: center;
+        margin-bottom: 3rem;
+    }
+
+    .feature-card {
+        background: white;
+        border-radius: 20px;
+        padding: 40px 30px;
+        height: 100%;
+        transition: all 0.3s ease;
+        border: 2px solid transparent;
+    }
+
+    .feature-card:hover {
+        border-color: #667eea;
+        transform: translateY(-5px);
+        box-shadow: 0 10px 40px rgba(102, 126, 234, 0.2);
+    }
+
+    .feature-icon {
+        width: 70px;
+        height: 70px;
+        border-radius: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        margin-bottom: 1.5rem;
+        transition: all 0.3s ease;
+    }
+
+    .feature-card:hover .feature-icon {
+        transform: scale(1.1) rotate(5deg);
+    }
+
+    .feature-icon-1 {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+    }
+
+    .feature-icon-2 {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        color: white;
+    }
+
+    .feature-icon-3 {
+        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        color: white;
+    }
+
+    .feature-icon-4 {
+        background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        color: white;
+    }
+
+    .feature-icon-5 {
+        background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+        color: white;
+    }
+
+    .feature-icon-6 {
+        background: linear-gradient(135deg, #30cfd0 0%, #330867 100%);
+        color: white;
+    }
+
+    .feature-title {
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: #333;
+        margin-bottom: 1rem;
+    }
+
+    .feature-text {
+        color: #666;
+        line-height: 1.7;
+    }
+
+    /* Events Section */
+    .events-section {
+        padding: 80px 0;
+        background: white;
+    }
+
+    .event-card {
+        background: white;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 5px 30px rgba(0,0,0,0.1);
+        transition: all 0.3s ease;
+        height: 100%;
+    }
+
+    .event-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 15px 50px rgba(0,0,0,0.2);
+    }
+
+    .event-image {
+        width: 100%;
+        height: 200px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 4rem;
+        color: white;
+    }
+
+    .event-content {
+        padding: 25px;
+    }
+
+    .event-date {
+        display: inline-block;
+        background: #667eea;
+        color: white;
+        padding: 5px 15px;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        margin-bottom: 1rem;
+    }
+
+    .event-title {
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: #333;
+        margin-bottom: 0.8rem;
+    }
+
+    .event-description {
+        color: #666;
+        line-height: 1.6;
+        margin-bottom: 1rem;
+    }
+
+    .event-link {
+        color: #667eea;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.3s ease;
+    }
+
+    .event-link:hover {
+        color: #764ba2;
+        margin-left: 5px;
+    }
+
+    /* CTA Section */
+    .cta-section {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 80px 0;
+        color: white;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .cta-section::before {
+        content: '';
+        position: absolute;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+        background-size: 30px 30px;
+        animation: moveBackground 15s linear infinite;
+    }
+
+    .cta-content {
+        position: relative;
+        z-index: 2;
+    }
+
+    .cta-title {
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 1.5rem;
+    }
+
+    .cta-text {
+        font-size: 1.2rem;
+        margin-bottom: 2rem;
+        color: rgba(255,255,255,0.9);
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .hero-title {
+            font-size: 2.5rem;
+        }
+        
+        .hero-subtitle {
+            font-size: 1.1rem;
+        }
+
+        .section-title {
+            font-size: 2rem;
+        }
+
+        .stats-card {
+            margin: 15px 0;
+        }
+    }
+</style>
+{% endblock %}
 
 {% block content %}
 
-  <!-- YUQORI QISM -->
-  <section class="hero-section text-center">
-    <h1>Bosh sahifaga xush kelibsiz!</h1>
-    <p class="text-white-50">Bu joyda kontentlar joylanadi.</p>
-  </section>
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6 hero-content">
+                <h1 class="hero-title">Bolalar uchun yorqin kelajak</h1>
+                <p class="hero-subtitle">
+                    Zamonaviy ta'lim metodlari va professional pedagoglar bilan farzandlaringiz uchun eng yaxshi sharoit yaratamiz
+                </p>
+                <div class="hero-buttons">
+                    <a href="{% url 'about' %}" class="btn btn-hero btn-hero-primary">Batafsil ma'lumot</a>
+                    <a href="{% url 'events' %}" class="btn btn-hero btn-hero-outline">Tadbirlarimiz</a>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div style="font-size: 15rem; text-align: center; color: rgba(255,255,255,0.2);">
+                    🎓
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
 
-  <!-- PASTKI QISM -->
-  <section class="content-section text-center py-5">
-    <h2>Pastki qism</h2>
-    <p>Bu joyda kontent joylashadi.</p>
-  </section>
+<!-- Stats Section -->
+<section class="stats-section">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-3 col-sm-6">
+                <div class="stats-card">
+                    <div class="stats-icon">👶</div>
+                    <div class="stats-number">500+</div>
+                    <div class="stats-label">Faol o'quvchilar</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="stats-card">
+                    <div class="stats-icon">👨‍🏫</div>
+                    <div class="stats-number">25+</div>
+                    <div class="stats-label">Professional o'qituvchilar</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="stats-card">
+                    <div class="stats-icon">📚</div>
+                    <div class="stats-number">15+</div>
+                    <div class="stats-label">Ta'lim dasturlari</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="stats-card">
+                    <div class="stats-icon">🏆</div>
+                    <div class="stats-number">10+</div>
+                    <div class="stats-label">Yillik tajriba</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
 
-  <!-- Bootstrap JS -->
+<!-- Features Section -->
+<section class="features-section">
+    <div class="container">
+        <h2 class="section-title">Nima uchun bizni tanlash kerak?</h2>
+        <p class="section-subtitle">Biz bolalaringiz uchun eng yaxshi ta'lim sharoitlarini taqdim etamiz</p>
+        
+        <div class="row">
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="feature-card">
+                    <div class="feature-icon feature-icon-1">
+                        <i class="fas fa-graduation-cap"></i>
+                    </div>
+                    <h3 class="feature-title">Zamonaviy ta'lim</h3>
+                    <p class="feature-text">Eng so'nggi ta'lim metodologiyalari va dasturlari asosida tashkil etilgan mashg'ulotlar</p>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="feature-card">
+                    <div class="feature-icon feature-icon-2">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <h3 class="feature-title">Tajribali pedagoglar</h3>
+                    <p class="feature-text">Yuqori malakali va tajribali o'qituvchilar tomonidan olib boriladigan darslar</p>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="feature-card">
+                    <div class="feature-icon feature-icon-3">
+                        <i class="fas fa-puzzle-piece"></i>
+                    </div>
+                    <h3 class="feature-title">Rivojlantiruvchi o'yinlar</h3>
+                    <p class="feature-text">Bolalarning intellektual va jismoniy rivojlanishiga qaratilgan maxsus o'yinlar</p>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="feature-card">
+                    <div class="feature-icon feature-icon-4">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <h3 class="feature-title">Xavfsizlik</h3>
+                    <p class="feature-text">Bolalar xavfsizligi uchun zamonaviy monitoring va nazorat tizimlari</p>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="feature-card">
+                    <div class="feature-icon feature-icon-5">
+                        <i class="fas fa-utensils"></i>
+                    </div>
+                    <h3 class="feature-title">Sog'lom ovqatlanish</h3>
+                    <p class="feature-text">Mutaxassis dietologlar tomonidan ishlab chiqilgan menyular</p>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="feature-card">
+                    <div class="feature-icon feature-icon-6">
+                        <i class="fas fa-home"></i>
+                    </div>
+                    <h3 class="feature-title">Qulay muhit</h3>
+                    <p class="feature-text">Zamonaviy jihozlar bilan ta'minlangan qulay va shinam xonalar</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Events Section -->
+<section class="events-section">
+    <div class="container">
+        <h2 class="section-title">So'nggi tadbirlar</h2>
+        <p class="section-subtitle">Maktabimizda o'tkaziladigan qiziqarli tadbirlar va bayramlar</p>
+        
+        <div class="row">
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="event-card">
+                    <div class="event-image">🎨</div>
+                    <div class="event-content">
+                        <span class="event-date">15 Noyabr 2024</span>
+                        <h3 class="event-title">Rasm chizish musobaqasi</h3>
+                        <p class="event-description">Bolalar uchun qiziqarli rasm chizish musobaqasi o'tkazildi. Barcha ishtirokchilar sovg'alar bilan taqdirlandilar.</p>
+                        <a href="{% url 'events' %}" class="event-link">Batafsil <i class="fas fa-arrow-right"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="event-card">
+                    <div class="event-image">🎭</div>
+                    <div class="event-content">
+                        <span class="event-date">20 Noyabr 2024</span>
+                        <h3 class="event-title">Teatr ko'rgazmasi</h3>
+                        <p class="event-description">Bolalar tomonidan tayyorlangan ajoyib teatr ko'rgazmasi namoyish etildi.</p>
+                        <a href="{% url 'events' %}" class="event-link">Batafsil <i class="fas fa-arrow-right"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="event-card">
+                    <div class="event-image">🎵</div>
+                    <div class="event-content">
+                        <span class="event-date">25 Noyabr 2024</span>
+                        <h3 class="event-title">Musiqa festivali</h3>
+                        <p class="event-description">Yillik musiqa festivali o'tkazildi. Bolalar o'z iste'dodlarini namoyish etdilar.</p>
+                        <a href="{% url 'events' %}" class="event-link">Batafsil <i class="fas fa-arrow-right"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="cta-section">
+    <div class="container">
+        <div class="cta-content">
+            <h2 class="cta-title">Bizga qo'shiling!</h2>
+            <p class="cta-text">Farzandingiz kelajagi uchun eng to'g'ri qarorni qabul qiling</p>
+            <a href="{% url 'about' %}" class="btn btn-hero btn-hero-primary">Ro'yxatdan o'tish</a>
+        </div>
+    </div>
+</section>
 
 {% endblock %}
 
-{% block javascript %}
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+{% block extra_js %}
+<script>
+    // Scroll animations
+    const observerOptions = {
+        threshold: 0.1,
+        rootMargin: '0px 0px -100px 0px'
+    };
 
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.style.opacity = '1';
+                entry.target.style.transform = 'translateY(0)';
+            }
+        });
+    }, observerOptions);
+
+    document.querySelectorAll('.feature-card, .event-card, .stats-card').forEach(card => {
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(30px)';
+        card.style.transition = 'all 0.6s ease';
+        observer.observe(card);
+    });
+</script>
 {% endblock %}

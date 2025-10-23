@@ -1,13 +1,12 @@
-# home/views.py
-
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib import messages
 from django.core.paginator import Paginator
 from django.db.models import Q
 from django.contrib.auth import authenticate, login, logout
+from django.contrib.admin.views.decorators import staff_member_required
 
 # Faqat mavjud modellarni import qilish
-from .models import Teacher, Student, Subject, News, ContactMessage, CustomUser
+from .models import Teacher, Student, Subject, News, ContactMessage, CustomUser, Test, Lesson
 
 
 def home(request):
@@ -24,14 +23,19 @@ def home(request):
 
 def about(request):
     """Biz haqimizda sahifasi"""
+    # Real statistika ma'lumotlarini olish
     subjects_count = Subject.objects.filter(is_active=True).count()
     teachers_count = Teacher.objects.filter(is_active=True).count()
     students_count = Student.objects.filter(is_active=True).count()
+    
+    # Testlar sonini hisoblash
+    tests_count = Test.objects.filter(is_published=True).count()
     
     context = {
         'subjects_count': subjects_count,
         'teachers_count': teachers_count,
         'students_count': students_count,
+        'tests_count': tests_count,
     }
     return render(request, 'home/about.html', context)
 
@@ -66,6 +70,22 @@ def events_list(request):
         'search_query': search_query,
     }
     return render(request, 'home/events.html', context)
+
+
+def calendar_view(request):
+    """Tadbirlar kalendari"""
+    # Barcha nashr qilingan yangiliklar/tadbirlarni olish
+    events = News.objects.filter(is_published=True).order_by('date')
+    
+    # Kategoriya filtri
+    category = request.GET.get('category')
+    if category:
+        events = events.filter(category=category)
+    
+    context = {
+        'events': events,
+    }
+    return render(request, 'home/calendar.html', context)
 
 
 def event_detail(request, slug):
@@ -164,7 +184,7 @@ def teacher_detail(request, pk):
 
 
 def contact(request):
-    """Kontakt forma"""
+    """Kontakt forma - about sahifasidan ham ishlaydi"""
     if request.method == 'POST':
         name = request.POST.get('name')
         email = request.POST.get('email')
@@ -182,6 +202,10 @@ def contact(request):
         else:
             messages.error(request, 'Iltimos, barcha majburiy maydonlarni to\'ldiring.')
         
+        # Agar about sahifasidan yuborilgan bo'lsa, about ga qaytarish
+        referer = request.META.get('HTTP_REFERER', '')
+        if 'about' in referer:
+            return redirect('about')
         return redirect('contact')
     
     return render(request, 'home/contact.html')
@@ -277,3 +301,33 @@ def user_logout(request):
     logout(request)
     messages.success(request, 'Siz tizimdan chiqdingiz.')
     return redirect('home')
+
+
+# ======================== ADMIN PANEL VIEWS ========================
+
+@staff_member_required
+def admin_about(request):
+    """Admin panel - About sahifasi"""
+    subjects_count = Subject.objects.filter(is_active=True).count()
+    teachers_count = Teacher.objects.filter(is_active=True).count()
+    students_count = Student.objects.filter(is_active=True).count()
+    news_count = News.objects.filter(is_published=True).count()
+    
+    context = {
+        'subjects_count': subjects_count,
+        'teachers_count': teachers_count,
+        'students_count': students_count,
+        'news_count': news_count,
+    }
+    return render(request, 'admin/about.html', context)
+
+
+@staff_member_required
+def admin_contact(request):
+    """Admin panel - Contact sahifasi"""
+    recent_messages = ContactMessage.objects.all().order_by('-created_at')[:10]
+    
+    context = {
+        'messages': recent_messages,
+    }
+    return render(request, 'admin/contact.html', context)

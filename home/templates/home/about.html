@@ -1,128 +1,374 @@
 {% extends 'base.html' %}
 
-{% block title %}Biz haqimizda - Maktabgacha ta'lim muassasasi{% endblock %}
+{% block title %}Biz haqimizda - Oliy Ta'lim Muassasasi{% endblock %}
 
 {% block extra_css %}
 <style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
     .page-header {
         background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
         color: white;
-        padding: 80px 0;
+        padding: 100px 0;
         text-align: center;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .page-header::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url('data:image/svg+xml,<svg width="100" height="100" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="40" fill="rgba(255,255,255,0.05)"/></svg>');
+        opacity: 0.3;
+    }
+
+    .page-header h1 {
+        position: relative;
+        z-index: 1;
+        font-size: 3.5em;
+        font-weight: 700;
+        margin-bottom: 20px;
+        animation: fadeInDown 1s;
+    }
+
+    .page-header p {
+        position: relative;
+        z-index: 1;
+        font-size: 1.4em;
+        animation: fadeInUp 1s;
     }
 
     .about-section {
         padding: 80px 0;
-    }
-
-    .about-image {
-        border-radius: 15px;
-        box-shadow: 0 10px 30px rgba(0,0,0,0.2);
-        width: 100%;
-        height: 400px;
-        object-fit: cover;
-    }
-
-    .info-card {
         background: white;
-        padding: 2rem;
-        border-radius: 15px;
-        box-shadow: 0 5px 20px rgba(0,0,0,0.1);
-        margin-bottom: 2rem;
-        transition: transform 0.3s;
     }
 
-    .info-card:hover {
-        transform: translateY(-5px);
+    .about-content {
+        background: #f8f9fa;
+        padding: 50px;
+        border-radius: 20px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        margin-bottom: 50px;
     }
 
-    .info-icon {
-        font-size: 2.5rem;
+    .about-content h2 {
         color: #667eea;
-        margin-bottom: 1rem;
+        font-size: 2.5em;
+        margin-bottom: 30px;
+        font-weight: 700;
+    }
+
+    .about-content p {
+        font-size: 1.15em;
+        line-height: 1.9;
+        color: #555;
+        margin-bottom: 20px;
+        text-align: justify;
+    }
+
+    .stats-section {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 80px 0;
+        position: relative;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 50px;
+        text-align: center;
+    }
+
+    .stat-item {
+        animation: fadeIn 1s;
+    }
+
+    .stat-number {
+        font-size: 4em;
+        font-weight: 700;
+        margin-bottom: 15px;
+        text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+    }
+
+    .stat-label {
+        font-size: 1.3em;
+        opacity: 0.95;
+        font-weight: 500;
+    }
+
+    .features-section {
+        padding: 80px 0;
+        background: #f8f9fa;
+    }
+
+    .section-title {
+        text-align: center;
+        font-size: 2.8em;
+        margin-bottom: 60px;
+        color: #667eea;
+        font-weight: 700;
+        position: relative;
+    }
+
+    .section-title::after {
+        content: '';
+        display: block;
+        width: 100px;
+        height: 5px;
+        background: linear-gradient(to right, #667eea, #764ba2);
+        margin: 25px auto 0;
+        border-radius: 3px;
+    }
+
+    .features {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 35px;
+    }
+
+    .feature-card {
+        background: white;
+        padding: 40px;
+        border-radius: 20px;
+        text-align: center;
+        box-shadow: 0 5px 25px rgba(0,0,0,0.08);
+        transition: all 0.4s ease;
+        border: 2px solid transparent;
+    }
+
+    .feature-card:hover {
+        transform: translateY(-15px);
+        box-shadow: 0 20px 50px rgba(102, 126, 234, 0.4);
+        border-color: #667eea;
+    }
+
+    .feature-icon {
+        font-size: 4em;
+        margin-bottom: 25px;
+        animation: bounce 2s infinite;
+    }
+
+    .feature-card h3 {
+        font-size: 1.6em;
+        margin-bottom: 18px;
+        color: #333;
+        font-weight: 700;
+    }
+
+    .feature-card p {
+        color: #666;
+        line-height: 1.7;
+        font-size: 1.05em;
     }
 
     .team-section {
-        background: #f8f9fa;
         padding: 80px 0;
-    }
-
-    .team-card {
         background: white;
-        border-radius: 15px;
-        overflow: hidden;
-        box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+    }
+
+    .team-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 40px;
+        margin-top: 50px;
+    }
+
+    .team-member {
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        border-radius: 20px;
+        padding: 40px;
         text-align: center;
-        transition: transform 0.3s;
+        box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+        transition: all 0.4s ease;
+        position: relative;
+        overflow: hidden;
     }
 
-    .team-card:hover {
-        transform: translateY(-10px);
+    .team-member::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 5px;
+        background: linear-gradient(to right, #667eea, #764ba2);
     }
 
-    .team-image {
-        width: 100%;
-        height: 300px;
-        object-fit: cover;
+    .team-member:hover {
+        transform: scale(1.08);
+        box-shadow: 0 20px 50px rgba(102, 126, 234, 0.4);
     }
 
-    .team-info {
-        padding: 1.5rem;
+    .team-avatar {
+        width: 140px;
+        height: 140px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        margin: 0 auto 25px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 4em;
+        color: white;
+        box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+    }
+
+    .team-member h3 {
+        font-size: 1.5em;
+        margin-bottom: 12px;
+        color: #333;
+        font-weight: 700;
+    }
+
+    .team-role {
+        color: #667eea;
+        font-weight: 700;
+        margin-bottom: 18px;
+        font-size: 1.1em;
+    }
+
+    .team-member p {
+        color: #666;
+        line-height: 1.7;
     }
 
     .contact-section {
         padding: 80px 0;
+        background: #f8f9fa;
     }
 
     .contact-form {
         background: white;
-        padding: 2rem;
-        border-radius: 15px;
-        box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        padding: 40px;
+        border-radius: 20px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.1);
     }
 
     .contact-info {
         background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
         color: white;
-        padding: 2rem;
-        border-radius: 15px;
+        padding: 40px;
+        border-radius: 20px;
         height: 100%;
+        box-shadow: 0 10px 40px rgba(102, 126, 234, 0.4);
+    }
+
+    .contact-info h3 {
+        font-size: 2em;
+        margin-bottom: 35px;
+        font-weight: 700;
     }
 
     .contact-info-item {
-        margin-bottom: 2rem;
+        margin-bottom: 35px;
         display: flex;
         align-items: start;
     }
 
     .contact-info-icon {
-        font-size: 1.5rem;
-        margin-right: 1rem;
-        margin-top: 0.2rem;
+        font-size: 1.8rem;
+        margin-right: 20px;
+        margin-top: 5px;
+    }
+
+    .contact-info-item h5 {
+        font-size: 1.3em;
+        margin-bottom: 8px;
+        font-weight: 700;
+    }
+
+    .contact-info-item p {
+        font-size: 1.05em;
+        opacity: 0.95;
+    }
+
+    .form-control {
+        padding: 14px;
+        border-radius: 10px;
+        border: 2px solid #e9ecef;
+        font-size: 1.05em;
     }
 
     .form-control:focus {
         border-color: #667eea;
-        box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        box-shadow: 0 0 0 0.25rem rgba(102, 126, 234, 0.25);
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 10px;
+        font-size: 1.05em;
     }
 
     .btn-submit {
         background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
         border: none;
-        padding: 12px 40px;
+        padding: 16px 50px;
         border-radius: 50px;
-        transition: transform 0.3s;
+        color: white;
+        font-weight: 700;
+        font-size: 1.15em;
+        transition: all 0.3s;
+        box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
     }
 
     .btn-submit:hover {
-        transform: scale(1.05);
+        transform: translateY(-3px);
+        box-shadow: 0 10px 30px rgba(102, 126, 234, 0.5);
     }
 
-    .map-container {
-        border-radius: 15px;
-        overflow: hidden;
-        box-shadow: 0 5px 20px rgba(0,0,0,0.1);
-        height: 400px;
+    @keyframes fadeInDown {
+        from {
+            opacity: 0;
+            transform: translateY(-40px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(40px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    @keyframes bounce {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-10px); }
+    }
+
+    @media (max-width: 768px) {
+        .page-header h1 {
+            font-size: 2.2em;
+        }
+        .section-title {
+            font-size: 2em;
+        }
+        .stat-number {
+            font-size: 2.5em;
+        }
     }
 </style>
 {% endblock %}
@@ -131,68 +377,87 @@
 <!-- Page Header -->
 <section class="page-header">
     <div class="container">
-        <h1 class="display-3 mb-3">Biz haqimizda</h1>
-        <p class="lead">Bolalar uchun sifatli ta'lim va g'amxo'rlik</p>
+        <h1>🎓 Biz Haqimizda</h1>
+        <p>Zamonaviy Onlayn Ta'lim Platformasi</p>
     </div>
 </section>
 
-<!-- About Content -->
+<!-- About Section -->
 <section class="about-section">
     <div class="container">
-        <div class="row align-items-center mb-5">
-            <div class="col-lg-6 mb-4">
-                <img src="https://images.unsplash.com/photo-1587654780291-39c9404d746b?w=800&h=600&fit=crop" 
-                     alt="Bizning bog'cha" class="about-image">
+        <div class="about-content">
+            <h2>Bizning Missiyamiz va Qadriyatlarimiz</h2>
+            <p>
+                Oliy ta'lim muassasamiz O'zbekiston Respublikasida yuqori malakali mutaxassislarni tayyorlash va zamonaviy bilimlar bilan qurollantirish maqsadida faoliyat ko'rsatmoqda. Biz talabalarimizga nafaqat nazariy bilimlar, balki amaliy ko'nikmalar va kasb mahoratlarini ham berishga intilamiz.
+            </p>
+            <p>
+                Platformamiz orqali talabalar istalgan joydan, istalgan vaqtda ta'lim olish, testlar yechish, o'z bilimlarini tekshirish va natijalarini kuzatib borish imkoniyatiga ega. Bizning o'qituvchilarimiz yuqori malakali va o'z sohalarida tajribali mutaxassislar bo'lib, har bir talabaning individual ehtiyojlariga e'tibor berishadi.
+            </p>
+            <p>
+                Asosiy maqsadimiz - zamonaviy texnologiyalar va innovatsion ta'lim metodlari yordamida O'zbekiston ta'lim tizimiga o'z hissamizni qo'shish, har bir talabani raqobatbardosh mutaxassisga aylantirishdir.
+            </p>
+        </div>
+    </div>
+</section>
+
+<!-- Statistics Section -->
+<section class="stats-section">
+    <div class="container">
+        <div class="stats-grid">
+            <div class="stat-item">
+                <div class="stat-number" data-target="500">0</div>
+                <div class="stat-label">Faol Talabalar</div>
             </div>
-            <div class="col-lg-6">
-                <h2 class="display-5 mb-4">Bizning missiyamiz</h2>
-                <p class="lead text-muted mb-4">
-                    Biz har bir bolaning noyob qobiliyatlarini ochib berish va rivojlantirish uchun 
-                    eng yaxshi sharoitlarni yaratamiz. Zamonaviy ta'lim usullari va mehribonlik 
-                    bilan bolalarni hayotga tayyorlaymiz.
-                </p>
-                <p class="text-muted">
-                    Maktabgacha ta'lim muassasamiz {% if about %}{{ about.description }}{% else %}10 yildan ortiq vaqt mobaynida{% endif %} 
-                    bolalar va ota-onalarga xizmat ko'rsatib kelmoqda. Bizning asosiy maqsadimiz - 
-                    har bir bolaning jismoniy, aqliy va ijtimoiy jihatdan to'laqonli rivojlanishiga 
-                    yordam berishdir.
-                </p>
+            <div class="stat-item">
+                <div class="stat-number" data-target="50">0</div>
+                <div class="stat-label">O'qituvchilar</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" data-target="30">0</div>
+                <div class="stat-label">Fan va Kurslar</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" data-target="1000">0</div>
+                <div class="stat-label">Test va Topshiriqlar</div>
             </div>
         </div>
+    </div>
+</section>
 
-        <div class="row g-4 mt-5">
-            <div class="col-md-4">
-                <div class="info-card text-center">
-                    <div class="info-icon">
-                        <i class="fas fa-graduation-cap"></i>
-                    </div>
-                    <h3>Sifatli ta'lim</h3>
-                    <p class="text-muted">
-                        Xalqaro standartlarga mos zamonaviy ta'lim dasturlari va innovatsion metodlar
-                    </p>
-                </div>
+<!-- Features Section -->
+<section class="features-section">
+    <div class="container">
+        <h2 class="section-title">Bizning Afzalliklarimiz</h2>
+        <div class="features">
+            <div class="feature-card">
+                <div class="feature-icon">📚</div>
+                <h3>Keng Fan Tanlovi</h3>
+                <p>30 dan ortiq turli yo'nalishlarda fanlar, kurslar va o'quv materiallari bilan ta'minlanish</p>
             </div>
-            <div class="col-md-4">
-                <div class="info-card text-center">
-                    <div class="info-icon">
-                        <i class="fas fa-shield-alt"></i>
-                    </div>
-                    <h3>Xavfsizlik</h3>
-                    <p class="text-muted">
-                        Bolalar xavfsizligi uchun zamonaviy texnologiyalar va doimiy nazorat tizimi
-                    </p>
-                </div>
+            <div class="feature-card">
+                <div class="feature-icon">👨‍🏫</div>
+                <h3>Malakali Professorlar</h3>
+                <p>Fan nomzodi va fan doktori darajasiga ega yuqori toifali o'qituvchilar jamoasi</p>
             </div>
-            <div class="col-md-4">
-                <div class="info-card text-center">
-                    <div class="info-icon">
-                        <i class="fas fa-utensils"></i>
-                    </div>
-                    <h3>Sog'lom ovqatlanish</h3>
-                    <p class="text-muted">
-                        Muvozanatli va sog'lom ovqatlanish, dietolog tomonidan tuzilgan menyu
-                    </p>
-                </div>
+            <div class="feature-card">
+                <div class="feature-icon">📝</div>
+                <h3>Interaktiv Test Tizimi</h3>
+                <p>Zamonaviy test platformasi orqali bilimlarni tekshirish va GPA ni oshirish imkoniyati</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📊</div>
+                <h3>Shaxsiy Kabinet</h3>
+                <p>O'qish natijalaringiz, balingiz va progressingizni real vaqtda kuzatib borish</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🎥</div>
+                <h3>Video Ma'ruzalar</h3>
+                <p>Har bir mavzu bo'yicha professional video darslar va taqdimotlar</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🏆</div>
+                <h3>Diplom va Sertifikatlar</h3>
+                <p>O'qishni muvaffaqiyatli yakunlaganlar uchun davlat namunasidagi diplom</p>
             </div>
         </div>
     </div>
@@ -201,45 +466,31 @@
 <!-- Team Section -->
 <section class="team-section">
     <div class="container">
-        <div class="row text-center mb-5">
-            <div class="col-12">
-                <h2 class="display-4 mb-3">Bizning jamoa</h2>
-                <p class="lead text-muted">Malakali va tajribali mutaxassislar jamoasi</p>
+        <h2 class="section-title">Bizning Jamoa</h2>
+        <div class="team-grid">
+            <div class="team-member">
+                <div class="team-avatar">👨‍💼</div>
+                <h3>Rahbariyat</h3>
+                <div class="team-role">Rektor / Administrator</div>
+                <p>Oliy ta'lim muassasasining strategik rivojlanish yo'nalishlarini belgilovchi rahbar</p>
             </div>
-        </div>
-        <div class="row g-4">
-            <div class="col-md-4">
-                <div class="team-card">
-                    <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=400&h=400&fit=crop" 
-                         alt="Team member" class="team-image">
-                    <div class="team-info">
-                        <h4>Feruza Abdullayeva</h4>
-                        <p class="text-muted">Direktor</p>
-                        <p>15 yillik tajriba, pedagogika fanlari nomzodi</p>
-                    </div>
-                </div>
+            <div class="team-member">
+                <div class="team-avatar">👨‍🏫</div>
+                <h3>O'qituvchilar</h3>
+                <div class="team-role">Professor va Dosentlar</div>
+                <p>Fan nomzodi va fan doktori darajasiga ega malakali pedagog mutaxassislar</p>
             </div>
-            <div class="col-md-4">
-                <div class="team-card">
-                    <img src="https://images.unsplash.com/photo-1580489944761-15a19d654956?w=400&h=400&fit=crop" 
-                         alt="Team member" class="team-image">
-                    <div class="team-info">
-                        <h4>Nodira Karimova</h4>
-                        <p class="text-muted">Bosh tarbiyachi</p>
-                        <p>12 yillik tajriba, oliy toifali mutaxassis</p>
-                    </div>
-                </div>
+            <div class="team-member">
+                <div class="team-avatar">👩‍💻</div>
+                <h3>IT Bo'limi</h3>
+                <div class="team-role">Dasturchilar va Dizaynerlar</div>
+                <p>Platformani rivojlantiruvchi va qo'llab-quvvatlovchi texnologiya mutaxassislari</p>
             </div>
-            <div class="col-md-4">
-                <div class="team-card">
-                    <img src="https://images.unsplash.com/photo-1594744803329-e58b31de8bf5?w=400&h=400&fit=crop" 
-                         alt="Team member" class="team-image">
-                    <div class="team-info">
-                        <h4>Dilnoza Rustamova</h4>
-                        <p class="text-muted">Psixolog</p>
-                        <p>8 yillik tajriba, bolalar psixologiyasi mutaxassisi</p>
-                    </div>
-                </div>
+            <div class="team-member">
+                <div class="team-avatar">📞</div>
+                <h3>Qo'llab-quvvatlash</h3>
+                <div class="team-role">Yordam Markazi</div>
+                <p>Talabalar va o'qituvchilarga 24/7 texnik va metodologik yordam ko'rsatuvchi xizmat</p>
             </div>
         </div>
     </div>
@@ -248,42 +499,39 @@
 <!-- Contact Section -->
 <section class="contact-section" id="contact">
     <div class="container">
-        <div class="row text-center mb-5">
-            <div class="col-12">
-                <h2 class="display-4 mb-3">Biz bilan bog'laning</h2>
-                <p class="lead text-muted">Savollaringiz bormi? Biz bilan bog'laning!</p>
-            </div>
-        </div>
+        <h2 class="section-title">Biz Bilan Bog'laning</h2>
+        <p class="text-center text-muted mb-5 lead">Savollaringiz yoki takliflaringiz bormi? Biz bilan bog'laning!</p>
         <div class="row g-4">
             <div class="col-lg-6">
                 <div class="contact-form">
+                    <h3 class="mb-4 text-primary">Xabar Yuboring</h3>
                     <form method="post" action="{% url 'contact' %}">
                         {% csrf_token %}
                         <div class="mb-3">
-                            <label for="name" class="form-label">Ismingiz</label>
+                            <label for="name" class="form-label">Ismingiz *</label>
                             <input type="text" class="form-control" id="name" name="name" required>
                         </div>
                         <div class="mb-3">
-                            <label for="email" class="form-label">Email</label>
+                            <label for="email" class="form-label">Email manzilingiz *</label>
                             <input type="email" class="form-control" id="email" name="email" required>
                         </div>
                         <div class="mb-3">
                             <label for="subject" class="form-label">Mavzu</label>
-                            <input type="text" class="form-control" id="subject" name="subject">
+                            <input type="text" class="form-control" id="subject" name="subject" placeholder="Savol mavzusi">
                         </div>
                         <div class="mb-3">
-                            <label for="message" class="form-label">Xabar</label>
-                            <textarea class="form-control" id="message" name="message" rows="5" required></textarea>
+                            <label for="message" class="form-label">Xabaringiz *</label>
+                            <textarea class="form-control" id="message" name="message" rows="5" required placeholder="Xabaringizni yozing..."></textarea>
                         </div>
-                        <button type="submit" class="btn btn-primary btn-submit w-100">
-                            <i class="fas fa-paper-plane"></i> Yuborish
+                        <button type="submit" class="btn btn-submit w-100">
+                            <i class="fas fa-paper-plane me-2"></i> Yuborish
                         </button>
                     </form>
                 </div>
             </div>
             <div class="col-lg-6">
                 <div class="contact-info">
-                    <h3 class="mb-4">Aloqa ma'lumotlari</h3>
+                    <h3>Aloqa Ma'lumotlari</h3>
                     
                     <div class="contact-info-item">
                         <div class="contact-info-icon">
@@ -291,7 +539,7 @@
                         </div>
                         <div>
                             <h5>Manzil</h5>
-                            <p>{% if about %}{{ about.location }}{% else %}Buxoro shahar, Mustaqillik ko'chasi, 123{% endif %}</p>
+                            <p>Buxoro shahar, Mustaqillik ko'chasi, 123-uy<br>Buxoro viloyati, O'zbekiston</p>
                         </div>
                     </div>
 
@@ -301,7 +549,7 @@
                         </div>
                         <div>
                             <h5>Telefon</h5>
-                            <p>{% if about %}{{ about.phone }}{% else %}+998 XX XXX XX XX{% endif %}</p>
+                            <p>+998 90 123 45 67<br>+998 93 765 43 21</p>
                         </div>
                     </div>
 
@@ -311,7 +559,7 @@
                         </div>
                         <div>
                             <h5>Email</h5>
-                            <p>{% if about %}{{ about.email }}{% else %}info@mtm.uz{% endif %}</p>
+                            <p>info@university.uz<br>admission@university.uz</p>
                         </div>
                     </div>
 
@@ -320,23 +568,66 @@
                             <i class="fas fa-clock"></i>
                         </div>
                         <div>
-                            <h5>Ish vaqti</h5>
-                            <p>Dushanba - Juma: 7:00 - 18:00<br>Shanba: 8:00 - 13:00</p>
+                            <h5>Ish Vaqti</h5>
+                            <p>Dushanba - Juma: 9:00 - 18:00<br>Shanba: 9:00 - 14:00<br>Yakshanba: Dam olish kuni</p>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
-
-        <!-- Map -->
-        <div class="row mt-5">
-            <div class="col-12">
-                <div class="map-container">
-                    <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3071.9359!2d64.4267!3d39.7747!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMznCsDQ2JzI4LjkiTiA2NMKwMjUnMzYuMSJF!5e0!3m2!1sen!2s!4v1234567890" 
-                            width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy"></iframe>
-                </div>
-            </div>
-        </div>
     </div>
 </section>
+
+<script>
+    // Statistics Animation
+    function animateStats() {
+        const stats = document.querySelectorAll('.stat-number');
+        
+        stats.forEach(stat => {
+            const target = parseInt(stat.getAttribute('data-target'));
+            const duration = 2000;
+            const increment = target / (duration / 16);
+            let current = 0;
+
+            const timer = setInterval(() => {
+                current += increment;
+                if (current >= target) {
+                    stat.textContent = target + '+';
+                    clearInterval(timer);
+                } else {
+                    stat.textContent = Math.floor(current);
+                }
+            }, 16);
+        });
+    }
+
+    // Intersection Observer for Stats
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                animateStats();
+                observer.unobserve(entry.target);
+            }
+        });
+    });
+
+    const statsSection = document.querySelector('.stats-section');
+    if (statsSection) {
+        observer.observe(statsSection);
+    }
+
+    // Smooth Scroll
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function (e) {
+            e.preventDefault();
+            const target = document.querySelector(this.getAttribute('href'));
+            if (target) {
+                target.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+            }
+        });
+    });
+</script>
 {% endblock %}

@@ -1,9 +1,38 @@
-{% extends "admin/base.html" %}
+{% extends "admin/base_site.html" %}
 
-{% block branding %}
-<div id="header">
-    <a href="{% url 'admin:index' %}">Bosh sahifa</a>
-    <a href="#">About</a>
-    <a href="#">Contact</a>
+{% block title %}Admin Panel - Contact{% endblock %}
+
+{% block content %}
+<div style="padding: 20px;">
+    <h1>✉️ So'nggi Xabarlar</h1>
+    
+    {% if messages %}
+        <table style="width: 100%; border-collapse: collapse; margin-top: 20px;">
+            <thead>
+                <tr style="background-color: #417690; color: white;">
+                    <th style="padding: 12px; border: 1px solid #ddd; text-align: left;">Ism</th>
+                    <th style="padding: 12px; border: 1px solid #ddd; text-align: left;">Email</th>
+                    <th style="padding: 12px; border: 1px solid #ddd; text-align: left;">Mavzu</th>
+                    <th style="padding: 12px; border: 1px solid #ddd; text-align: left;">Xabar</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for msg in messages %}
+                {% if forloop.counter|divisibleby:2 %}
+                <tr style="background-color: #f9f9f9;">
+                {% else %}
+                <tr>
+                {% endif %}
+                    <td style="padding: 10px; border: 1px solid #ddd;">{{ msg.name }}</td>
+                    <td style="padding: 10px; border: 1px solid #ddd;">{{ msg.email }}</td>
+                    <td style="padding: 10px; border: 1px solid #ddd;">{{ msg.subject }}</td>
+                    <td style="padding: 10px; border: 1px solid #ddd;">{{ msg.message|truncatewords:15 }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p style="color: #666; margin-top: 20px;">Hozircha xabarlar yo'q.</p>
+    {% endif %}
 </div>
 {% endblock %}
